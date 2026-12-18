@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d16">
+  <title>Chiko Trading Views | Market Intelligence</title>
+  <meta name="description" content="Chiko Trading Views — market intelligence, charts and technical analysis.">
+  <style>
+    :root{
+      --bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#253247;--text:#edf2fa;
+      --muted:#91a0b7;--green:#16c784;--red:#ea5b69;--blue:#4c8dff;--gold:#e5b65c;
+      --shadow:0 18px 50px rgba(0,0,0,.22);--radius:17px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+    .app{min-height:100vh}
+    .topbar{height:70px;position:sticky;top:0;z-index:30;background:rgba(9,13,22,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 26px}
+    .brand{display:flex;align-items:center;gap:11px;min-width:230px}
+    .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#1bd39a,#087d69);display:grid;place-items:center;color:#06150f;font-weight:900;font-size:18px;box-shadow:0 7px 22px #16c78430}
+    .brand-name{font-weight:850;letter-spacing:.08em;font-size:15px}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:.19em;margin-top:1px}
+    .top-search{max-width:440px;flex:1;position:relative}
+    .top-search input{width:100%;height:39px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px 0 38px;color:var(--text);outline:none}
+    .top-search input:focus{border-color:var(--blue)}
+    .search-icon{position:absolute;left:13px;top:9px;color:var(--muted)}
+    .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .icon-btn,.ghost-btn,.primary-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px}
+    .icon-btn{width:39px;height:39px;display:grid;place-items:center;padding:0}
+    .primary-btn{background:var(--green);border-color:var(--green);color:#04150f;font-weight:800}
+    .primary-btn:hover{filter:brightness(1.08)}
+    .layout{display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:auto}
+    .sidebar{height:calc(100vh - 70px);position:sticky;top:70px;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column}
+    .nav-label{font-size:10px;color:#65748b;font-weight:800;letter-spacing:.16em;padding:9px 12px 8px}
+    .nav-item{width:100%;border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:10px;text-align:left;display:flex;align-items:center;gap:12px;margin:2px 0;font-weight:600}
+    .nav-item:hover,.nav-item.active{background:#172538;color:var(--text)}
+    .nav-item.active{box-shadow:inset 3px 0 var(--green)}
+    .nav-item .ico{width:19px;text-align:center;font-size:16px}
+    .sidebar-bottom{margin-top:auto;background:linear-gradient(145deg,#142a2b,#172033);border:1px solid #28514b;border-radius:14px;padding:14px}
+    .sidebar-bottom strong{display:block;margin-bottom:5px}.sidebar-bottom p{color:var(--muted);font-size:11px;margin:0 0 11px}
+    main{min-width:0;padding:27px clamp(16px,3vw,38px) 60px}
+    .page{display:none;animation:fade .2s ease}.page.active{display:block}
+    @keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+    h1{font-size:25px;letter-spacing:-.035em;margin:0 0 5px}.sub{color:var(--muted);margin:0}
+    .eyebrow{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.17em;margin-bottom:7px}
+    .date-chip,.tag{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:9px;padding:7px 10px;font-size:11px;white-space:nowrap}
+    .grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+    .stat{padding:17px 18px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+    .stat-value{font-size:23px;font-weight:800;letter-spacing:-.04em;margin:10px 0 3px}.stat-foot{font-size:11px;color:var(--muted)}
+    .positive{color:var(--green)!important}.negative{color:var(--red)!important}
+    .market-layout{grid-template-columns:minmax(0,1.75fr) minmax(260px,.9fr);align-items:stretch}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px 13px;gap:12px}
+    .card-title{font-weight:750;font-size:14px}.card-note{font-size:11px;color:var(--muted);margin-top:3px}
+    .chart-card{overflow:hidden}.chart-tabs{display:flex;gap:5px}.chart-tab{background:transparent;color:var(--muted);border:0;padding:6px 9px;border-radius:7px;font-size:11px}.chart-tab.active{background:#1c2c40;color:var(--text)}
+    .tv-frame{height:430px;width:100%;border-top:1px solid var(--line);background:#0b111c}
+    .tv-frame iframe{width:100%;height:100%;border:0}
+    .market-list{padding:0 17px 10px}.market-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #202c3d}
+    .market-row:last-child{border:0}.asset{display:flex;align-items:center;gap:10px;min-width:0}
+    .coin{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#26354a;font-size:11px;font-weight:800;flex:none}
+    .asset-name{font-weight:700;font-size:12px}.asset-code{font-size:10px;color:var(--muted)}
+    .price{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.change{font-size:11px;text-align:right;min-width:56px}
+    .section-row{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px}
+    .section-row h2{font-size:16px;margin:0}.text-link{color:var(--green);font-size:12px;font-weight:700;background:none;border:0}
+    .two-col{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:repeat(3,1fr)}
+    .watch-table{width:100%;border-collapse:collapse}.watch-table th,.watch-table td{text-align:left;padding:13px 16px;border-bottom:1px solid #202c3d;font-size:12px}.watch-table th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.watch-table tr:last-child td{border:0}
+    .watch-table td:last-child,.watch-table th:last-child{text-align:right}
+    .watch-table .asset-cell{display:flex;align-items:center;gap:9px;font-weight:700}
+    .mini-coin{width:26px;height:26px;border-radius:50%;background:#25364d;display:grid;place-items:center;font-size:10px}
+    .panel-pad{padding:18px}.empty{padding:35px 18px;text-align:center;color:var(--muted)}
+    .empty .big{font-size:27px;margin-bottom:8px}
+    .search-row{display:flex;gap:10px;margin-bottom:16px}.search-row input,.form-input{background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;width:100%}.search-row input:focus,.form-input:focus{border-color:var(--blue)}
+    .filter-btn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:9px 13px;border-radius:9px}
+    .asset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .asset-card{padding:16px}.asset-card-top{display:flex;align-items:center;justify-content:space-between}.asset-card .stat-value{font-size:20px}
+    .add-watch{border:1px solid var(--line);background:#172538;color:var(--text);padding:7px 10px;border-radius:8px;font-size:11px}
+    .analysis-box{padding:18px}.analysis-box h3{margin:0 0 7px;font-size:14px}.analysis-box p{color:var(--muted);font-size:12px;margin:0 0 14px}
+    .indicator{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #202c3d;font-size:12px}.indicator:last-child{border:0}
+    .signal{font-size:10px;font-weight:800;padding:4px 7px;border-radius:6px;background:#15352f;color:var(--green)}
+    .signal.neutral{background:#302b1c;color:var(--gold)}
+    .news-card{padding:17px;display:flex;flex-direction:column;gap:8px}.news-meta{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.08em}.news-card h3{font-size:14px;margin:0}.news-card p{font-size:12px;color:var(--muted);margin:0}.news-card small{color:#718199;margin-top:auto}
+    .auth-wrap{max-width:460px;margin:35px auto}.auth-card{padding:25px}.auth-card h2{margin:0 0 5px}.auth-card>p{color:var(--muted);margin:0 0 22px}.field{margin:13px 0}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}.full{width:100%}
+    .notice{border:1px solid #5b4823;background:#2a2418;color:#d8bd7b;padding:12px;border-radius:10px;font-size:11px;margin-top:15px}
+    .profile-card{padding:22px;max-width:620px}.avatar{width:56px;height:56px;border-radius:17px;background:#173c35;color:var(--green);display:grid;place-items:center;font-size:23px;font-weight:900}
+    .profile-top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+    .modal-backdrop{position:fixed;inset:0;background:#02050bd9;z-index:60;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal h2{font-size:18px;margin:0}
+    .toast{position:fixed;right:20px;bottom:20px;background:#17372f;color:#b9f6dc;border:1px solid #28664f;border-radius:10px;padding:12px 16px;z-index:90;display:none;box-shadow:var(--shadow);font-size:12px}.toast.show{display:block}
+    .mobile-menu{display:none}.footer{border-top:1px solid var(--line);margin-top:35px;padding:20px 0;color:#718199;font-size:10px;display:flex;justify-content:space-between;gap:15px}
+    @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.market-layout{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){
+      .topbar{height:62px;padding:0 14px;gap:10px}.brand{min-width:0}.brand-sub{display:none}.brand-name{font-size:13px}.top-search{display:none}.top-actions .ghost-btn{display:none}
+      .mobile-menu{display:grid}.layout{display:block}.sidebar{position:fixed;top:62px;left:0;bottom:0;height:auto;width:250px;background:#0c1320;z-index:40;transform:translateX(-105%);transition:transform .2s;border-right:1px solid var(--line);box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}
+      main{padding:21px 14px 45px}.page-head{align-items:center}.page-head h1{font-size:22px}.date-chip{display:none}
+      .stats{gap:10px}.stat{padding:13px}.stat-value{font-size:19px}.market-layout{gap:12px}.tv-frame{height:360px}.two-col,.three-col,.asset-grid{grid-template-columns:1fr}.watch-table th:nth-child(3),.watch-table td:nth-child(3){display:none}
+      .footer{flex-direction:column}.section-row{margin-top:20px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Open menu">☰</button>
+    <a class="brand" href="#" data-page="dashboard">
+      <div class="brand-mark">C</div>
+      <div><div class="brand-name">CHIKO</div><div class="brand-sub">TRADING VIEWS</div></div>
+    </a>
+    <div class="top-search"><span class="search-icon">⌕</span><input id="globalSearch" type="search" placeholder="Search markets, symbols..."></div>
+    <div class="top-actions">
+      <span class="date-chip" id="todayLabel">MARKET OVERVIEW</span>
+      <button class="icon-btn" id="notificationsBtn" title="Notifications">♧</button>
+      <button class="ghost-btn" id="loginTop">Log in</button>
+      <button class="primary-btn" id="signupTop">Get started</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+      <button class="nav-item" data-page="charts"><span class="ico">◫</span>Charts</button>
+      <button class="nav-item" data-page="markets"><span class="ico">◈</span>Markets</button>
+      <button class="nav-item" data-page="analysis"><span class="ico">⌁</span>Analysis</button>
+      <div class="nav-label" style="margin-top:17px">PERSONAL</div>
+      <button class="nav-item" data-page="watchlist"><span class="ico">☆</span>Watchlist</button>
+      <button class="nav-item" data-page="news"><span class="ico">▤</span>Market news</button>
+      <button class="nav-item" data-page="profile"><span class="ico">♙</span>My profile</button>
+      <div class="sidebar-bottom">
+        <strong>Stay ahead of the market</strong>
+        <p>Build your watchlist and follow the assets that matter to you.</p>
+        <button class="primary-btn full" data-page="markets">Explore markets</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head"><div><div class="eyebrow">MARKET INTELLIGENCE</div><h1>Market overview</h1><p class="sub">Your market dashboard at a glance.</p></div><span class="date-chip" id="dateFull"></span></div>
+        <div class="grid stats">
+          <div class="card stat"><div class="stat-top"><span>Bitcoin</span><span>₿</span></div><div class="stat-value">$67,420.50</div><div class="stat-foot positive">+2.41% <span style="color:var(--muted)">24h reference display</span></div></div>
+          <div class="card stat"><div class="stat-top"><span>Ethereum</span><span>Ξ</span></div><div class="stat-value">$3,520.80</div><div class="stat-foot positive">+1.18% <span style="color:var(--muted)">24h reference display</span></div></div>
+          <div class="card stat"><div class="stat-top"><span>EUR / USD</span><span>€</span></div><div class="stat-value">1.08425</div><div class="stat-foot negative">−0.16% <span style="color:var(--muted)">illustrative value</span></div></div>
+          <div class="card stat"><div class="stat-top"><span>Gold</span><span>Au</span></div><div class="stat-value">$2,342.10</div><div class="stat-foot positive">+0.72% <span style="color:var(--muted)">illustrative value</span></div></div>
+        </div>
+        <div class="grid market-layout">
+          <div class="card chart-card">
+            <div class="card-head"><div><div class="card-title">BTC / USD</div><div class="card-note">Bitcoin · U.S. Dollar · TradingView chart</div></div><button class="tag" data-page="charts">Full chart ↗</button></div>
+            <div class="tv-frame"><div id="tv-dashboard" style="height:100%"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Popular markets</div><div class="card-note">Explore commonly followed assets</div></div><button class="text-link" data-page="markets">View all</button></div>
+            <div class="market-list" id="popularMarkets"></div>
+          </div>
+        </div>
+        <div class="section-row"><h2>My watchlist</h2><button class="text-link" data-page="watchlist">Manage watchlist →</button></div>
+        <div class="card" id="dashboardWatch"></div>
+        <div class="footer"><span>© <span class="year"></span> Chiko Trading Views. All rights reserved.</span><span>Market data and analysis are for information and education only.</span></div>
+      </section>
+
+      <!-- CHARTS -->
+      <section class="page" id="page-charts">
+        <div class="page-head"><div><div class="eyebrow">TECHNICAL WORKSPACE</div><h1>Advanced charts</h1><p class="sub">Explore price action using TradingView's interactive chart.</p></div></div>
+        <div class="card chart-card">
+          <div class="card-head"><div><div class="card-title">Market chart</div><div class="card-note">Use the symbol and timeframe controls inside the chart.</div></div><span class="tag">TradingView</span></div>
+          <div class="tv-frame" style="height:650px"><div id="tv-full" style="height:100%"></div></div>
+        </div>
+        <p class="sub" style="font-size:11px;margin-top:12px">Charts are provided by TradingView. Availability and data delays depend on the exchange and TradingView's data agreements.</p>
+      </section>
+
+      <!-- MARKETS -->
+      <section class="page" id="page-markets">
+        <div class="page-head"><div><div class="eyebrow">ASSET DISCOVERY</div><h1>Explore markets</h1><p class="sub">Browse selected crypto, forex and stock symbols.</p></div></div>
+        <div class="search-row"><input id="marketSearch" placeholder="Search by asset or symbol..."><button class="filter-btn" id="clearMarketSearch">Clear</button></div>
+        <div class="grid asset-grid" id="assetGrid"></div>
+        <div class="notice">Displayed sample prices are illustrative placeholders, not live quotes. Use the TradingView chart for market information and verify prices with your broker or data provider before making decisions.</div>
+      </section>
+
+      <!-- ANALYSIS -->
+      <section class="page" id="page-analysis">
+        <div class="page-head"><div><div class="eyebrow">RESEARCH DESK</div><h1>Technical analysis</h1><p class="sub">Learn about common indicators and organize your market research.</p></div></div>
+        <div class="grid two-col">
+          <div class="card analysis-box"><h3>Relative Strength Index (RSI)</h3><p>RSI measures the speed and magnitude of recent price changes. Traders often watch the 70 and 30 levels as possible overbought and oversold zones.</p><div class="indicator"><span>Common period</span><strong>14</strong></div><div class="indicator"><span>Above 70</span><span class="signal neutral">Potentially overbought</span></div><div class="indicator"><span>Below 30</span><span class="signal">Potentially oversold</span></div></div>
+          <div class="card analysis-box"><h3>Moving Average Convergence Divergence (MACD)</h3><p>MACD compares moving averages to help assess momentum and possible changes in trend.</p><div class="indicator"><span>Fast EMA</span><strong>12</strong></div><div class="indicator"><span>Slow EMA</span><strong>26</strong></div><div class="indicator"><span>Signal line</span><strong>9</strong></div></div>
+          <div class="card analysis-box"><h3>Moving averages</h3><p>Moving averages smooth price data to help identify possible trend direction.</p><div class="indicator"><span>SMA</span><strong>Simple Moving Average</strong></div><div class="indicator"><span>EMA</span><strong>Exponential Moving Average</strong></div></div>
+          <div class="card analysis-box"><h3>Risk management</h3><p>Analysis should be combined with a risk plan. Consider position sizing, volatility, stop levels and the possibility of losing capital.</p><div class="indicator"><span>Risk per trade</span><span class="signal neutral">Set your own limit</span></div><div class="indicator"><span>Trade plan</span><strong>Before entry</strong></div></div>
+        </div>
+        <div class="notice">Chiko does not currently generate personalized buy/sell signals. Indicator explanations are educational and are not investment recommendations.</div>
+      </section>
+
+      <!-- WATCHLIST -->
+      <section class="page" id="page-watchlist">
+        <div class="page-head"><div><div class="eyebrow">YOUR PERSONAL MARKET LIST</div><h1>Watchlist</h1><p class="sub">Save symbols you want to follow on this device.</p></div><button class="primary-btn" data-page="markets">+ Add assets</button></div>
+        <div class="card" id="watchlistTable"></div>
+        <p class="sub" style="font-size:11px;margin-top:10px">Your watchlist is currently stored in this browser. Supabase syncing will be enabled after you add your project credentials.</p>
+      </section>
+
+      <!-- NEWS -->
+      <section class="page" id="page-news">
+        <div class="page-head"><div><div class="eyebrow">GLOBAL FINANCIAL COVERAGE</div><h1>Market news</h1><p class="sub">A space for market headlines and research updates.</p></div></div>
+        <div class="grid two-col">
+          <article class="card news-card"><div class="news-meta">MARKET EDUCATION</div><h3>Why central bank decisions matter to currency markets</h3><p>Interest-rate expectations can influence currency demand, bond yields and investor sentiment.</p><small>Educational briefing · Chiko</small></article>
+          <article class="card news-card"><div class="news-meta">CRYPTOCURRENCY</div><h3>Understanding volatility in digital asset markets</h3><p>Liquidity, market sentiment, regulation and macroeconomic news can all contribute to sharp price movements.</p><small>Educational briefing · Chiko</small></article>
+          <article class="card news-card"><div class="news-meta">TECHNICAL ANALYSIS</div><h3>Support and resistance: a starting point</h3><p>Support and resistance are commonly used concepts for studying areas where price has previously reacted.</p><small>Learning note · Chiko</small></article>
+          <article class="card news-card"><div class="news-meta">RISK MANAGEMENT</div><h3>Why a trading plan should include risk limits</h3><p>A consistent process can help traders understand exposure before entering a position.</p><small>Learning note · Chiko</small></article>
+        </div>
+        <div class="notice">These are starter educational articles, not breaking news. A live news feed will require a licensed news or market-data API.</div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page" id="page-profile">
+        <div class="page-head"><div><div class="eyebrow">ACCOUNT SETTINGS</div><h1>My profile</h1><p class="sub">Manage your Chiko Trading Views account.</p></div></div>
+        <div class="card profile-card">
+          <div class="profile-top"><div class="avatar" id="profileAvatar">C</div><div><strong id="profileName">Guest user</strong><div class="sub" id="profileEmail">You are browsing as a guest.</div></div></div>
+          <div class="indicator"><span>Account status</span><strong id="accountStatus">Not signed in</strong></div>
+          <div class="indicator"><span>Platform</span><strong>Chiko Trading Views</strong></div>
+          <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="primary-btn" id="profileLogin">Log in / Register</button><button class="ghost-btn" id="logoutBtn" style="display:none">Sign out</button></div>
+          <div class="notice">Account registration will be connected to your Supabase project in the next setup stage.</div>
+        </div>
+      </section>
+
+      <!-- LOGIN -->
+      <section class="page" id="page-login">
+        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">WELCOME BACK</div><h2>Log in to Chiko</h2><p>Access your personal market workspace.</p><form id="loginForm"><div class="field"><label>Email address</label><input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="loginPassword" placeholder="Your password" required></div><button class="primary-btn full" type="submit">Continue</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">New to Chiko? <button class="text-link" data-page="register">Create an account</button></p><div class="notice">Supabase authentication is not connected yet. Login will be activated after configuration.</div></div></div>
+      </section>
+
+      <!-- REGISTER -->
+      <section class="page" id="page-register">
+        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">JOIN THE PLATFORM</div><h2>Create your account</h2><p>Set up your personal market watchlist.</p><form id="registerForm"><div class="field"><label>Full name</label><input class="form-input" id="registerName" placeholder="Your full name" required></div><div class="field"><label>Email address</label><input class="form-input" type="email" id="registerEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="registerPassword" minlength="8" placeholder="At least 8 characters" required></div><button class="primary-btn full" type="submit">Create account</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">Already registered? <button class="text-link" data-page="login">Log in</button></p><div class="notice">Supabase authentication is not connected yet. Registration will be activated after configuration.</div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // CHIKO TRADING VIEWS — single-file frontend starter.
+  // Supabase credentials will be added in the integration stage.
+  // Never place a Supabase service-role/secret key in this browser file.
+  const SUPABASE_URL = "";       // Add your Supabase Project URL later.
+  const SUPABASE_PUBLISHABLE_KEY = ""; // Add your Supabase publishable key later.
+
+  const assets = [
+    {symbol:"BTCUSD",name:"Bitcoin",code:"BTC",icon:"₿",price:"$67,420.50",change:"+2.41%",up:true,category:"Crypto"},
+    {symbol:"ETHUSD",name:"Ethereum",code:"ETH",icon:"Ξ",price:"$3,520.80",change:"+1.18%",up:true,category:"Crypto"},
+    {symbol:"EURUSD",name:"Euro / U.S. Dollar",code:"EUR/USD",icon:"€",price:"1.08425",change:"−0.16%",up:false,category:"Forex"},
+    {symbol:"GBPUSD",name:"British Pound / U.S. Dollar",code:"GBP/USD",icon:"£",price:"1.27180",change:"+0.22%",up:true,category:"Forex"},
+    {symbol:"XAUUSD",name:"Gold",code:"XAU",icon:"Au",price:"$2,342.10",change:"+0.72%",up:true,category:"Commodity"},
+    {symbol:"AAPL",name:"Apple Inc.",code:"AAPL",icon:"A",price:"$189.84",change:"−0.31%",up:false,category:"Stocks"},
+    {symbol:"NVDA",name:"NVIDIA",code:"NVDA",icon:"N",price:"$120.91",change:"+1.63%",up:true,category:"Stocks"},
+    {symbol:"SOLUSD",name:"Solana",code:"SOL",icon:"S",price:"$145.20",change:"+3.08%",up:true,category:"Crypto"},
+    {symbol:"USDJPY",name:"U.S. Dollar / Japanese Yen",code:"USD/JPY",icon:"¥",price:"157.420",change:"−0.08%",up:false,category:"Forex"}
+  ];
+  const defaultWatch = ["BTCUSD","ETHUSD","EURUSD"];
+  let watchlist = JSON.parse(localStorage.getItem("chiko_watchlist") || "null") || defaultWatch;
+  let currentUser = null;
+
+  const $ = (id) => document.getElementById(id);
+  function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
+  function showPage(name){
+    const target = document.getElementById("page-"+name);
+    if(!target) return;
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    target.classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+    $("sidebar").classList.remove("open");
+    if(name==="charts") loadTradingView("tv-full","BINANCE:BTCUSDT",true);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.addEventListener("click",e=>{
+    const nav=e.target.closest("[data-page]");
+    if(nav){e.preventDefault();showPage(nav.dataset.page)}
+  });
+  $("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+  $("notificationsBtn").addEventListener("click",()=>toast("You are all caught up."));
+  $("loginTop").addEventListener("click",()=>showPage("login"));
+  $("signupTop").addEventListener("click",()=>showPage("register"));
+  $("profileLogin").addEventListener("click",()=>showPage("login"));
+  $("loginForm").addEventListener("submit",e=>{e.preventDefault();toast("Supabase is not connected yet. We will activate login in the next stage.")});
+  $("registerForm").addEventListener("submit",e=>{e.preventDefault();toast("Supabase is not connected yet. We will activate registration in the next stage.")});
+  $("logoutBtn").addEventListener("click",()=>toast("No active account session."));
+  $("globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){ $("marketSearch").value=e.target.value;showPage("markets");renderAssets(e.target.value)}});
+  $("marketSearch").addEventListener("input",e=>renderAssets(e.target.value));
+  $("clearMarketSearch").addEventListener("click",()=>{$("marketSearch").value="";renderAssets()});
+
+  function saveWatchlist(){localStorage.setItem("chiko_watchlist",JSON.stringify(watchlist));renderWatchlist();renderDashboardWatch()}
+  function addWatch(symbol){if(watchlist.includes(symbol)){toast("Already in your watchlist.");return}watchlist.push(symbol);saveWatchlist();toast("Added to your watchlist.")}
+  function removeWatch(symbol){watchlist=watchlist.filter(s=>s!==symbol);saveWatchlist();toast("Removed from your watchlist.")}
+  function renderMarketRows(list){return list.map(a=>`<div class="market-row"><div class="asset"><div class="coin">${a.icon}</div><div><div class="asset-name">${a.name}</div><div class="asset-code">${a.code}</div></div></div><div class="price">${a.price}</div><div class="change ${a.up?"positive":"negative"}">${a.change}</div></div>`).join("")}
+  function renderPopular(){$("popularMarkets").innerHTML=renderMarketRows(assets.slice(0,5))}
+  function renderAssets(query=""){
+    const q=query.toLowerCase();
+    const filtered=assets.filter(a=>(a.name+" "+a.code+" "+a.symbol+" "+a.category).toLowerCase().includes(q));
+    $("assetGrid").innerHTML=filtered.map(a=>`<div class="card asset-card"><div class="asset-card-top"><div class="asset"><div class="coin">${a.icon}</div><div><div class="asset-name">${a.name}</div><div class="asset-code">${a.code} · ${a.category}</div></div></div><button class="add-watch" onclick="addWatch('${a.symbol}')">＋ Watch</button></div><div class="stat-value">${a.price}</div><div class="stat-foot ${a.up?"positive":"negative"}">${a.change} <span style="color:var(--muted)">· sample display</span></div></div>`).join("") || `<div class="card empty">No matching assets found.</div>`;
+  }
+  function renderTable(items,container){
+    if(!items.length){container.innerHTML='<div class="empty"><div class="big">☆</div>Your watchlist is empty.<br><button class="text-link" data-page="markets" style="margin-top:10px">Explore markets →</button></div>';return}
+    container.innerHTML=`<table class="watch-table"><thead><tr><th>Asset</th><th>Last price</th><th>Type</th><th>24h change</th><th></th></tr></thead><tbody>${items.map(a=>`<tr><td><div class="asset-cell"><span class="mini-coin">${a.icon}</span>${a.name} <span class="asset-code">${a.code}</span></div></td><td>${a.price}</td><td>${a.category}</td><td class="${a.up?"positive":"negative"}">${a.change}</td><td><button class="add-watch" onclick="removeWatch('${a.symbol}')">Remove</button></td></tr>`).join("")}</tbody></table>`;
+  }
+  function renderWatchlist(){renderTable(assets.filter(a=>watchlist.includes(a.symbol)),$("watchlistTable"))}
+  function renderDashboardWatch(){renderTable(assets.filter(a=>watchlist.includes(a.symbol)),$("dashboardWatch"))}
+  function loadTradingView(containerId,symbol,full=false){
+    const container=$(containerId);if(!container||container.dataset.loaded==="yes")return;
+    container.dataset.loaded="yes";
+    const iframe=document.createElement("iframe");
+    const config=full
+      ? {symbol,interval:"D",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",toolbar_bg:"#0b111c",enable_publishing:false,hide_top_toolbar:false,hide_legend:false,save_image:false,container_id:containerId}
+      : {symbol,interval:"D",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",toolbar_bg:"#0b111c",enable_publishing:false,hide_top_toolbar:true,hide_legend:false,save_image:false,container_id:containerId};
+    // TradingView's public Advanced Chart embed. No account credentials required.
+    const src="https://www.tradingview.com/widgetembed/?"+new URLSearchParams({...config,studies:"[]",withdateranges:"1",allow_symbol_change:"1",details:"1",hotlist:"1",calendar:"0",support_host:"https://www.tradingview.com"});
+    iframe.src=src;iframe.title="TradingView interactive market chart";iframe.loading="lazy";iframe.allowFullscreen=true;
+    container.appendChild(iframe);
+  }
+  function init(){
+    const now=new Date();
+    $("dateFull").textContent=now.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+    $("todayLabel").textContent=now.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}).toUpperCase();
+    document.querySelectorAll(".year").forEach(e=>e.textContent=now.getFullYear());
+    renderPopular();renderAssets();renderWatchlist();renderDashboardWatch();
+    loadTradingView("tv-dashboard","BINANCE:BTCUSDT");
+  }
+  init();
+</script>
+</body>
+</html>
