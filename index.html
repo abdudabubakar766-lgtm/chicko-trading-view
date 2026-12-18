@@ -194,7 +194,7 @@
       <section class="page" id="page-watchlist">
         <div class="page-head"><div><div class="eyebrow">YOUR PERSONAL MARKET LIST</div><h1>Watchlist</h1><p class="sub">Save symbols you want to follow on this device.</p></div><button class="primary-btn" data-page="markets">+ Add assets</button></div>
         <div class="card" id="watchlistTable"></div>
-        <p class="sub" style="font-size:11px;margin-top:10px">Your watchlist is currently stored in this browser. Supabase syncing will be enabled after you add your project credentials.</p>
+        <p class="sub" style="font-size:11px;margin-top:10px">Your watchlist is saved to your Supabase account when you are signed in, and kept on this device while browsing as a guest.</p>
       </section>
 
       <!-- NEWS -->
@@ -217,18 +217,18 @@
           <div class="indicator"><span>Account status</span><strong id="accountStatus">Not signed in</strong></div>
           <div class="indicator"><span>Platform</span><strong>Chiko Trading Views</strong></div>
           <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="primary-btn" id="profileLogin">Log in / Register</button><button class="ghost-btn" id="logoutBtn" style="display:none">Sign out</button></div>
-          <div class="notice">Account registration will be connected to your Supabase project in the next setup stage.</div>
+          <div class="notice">Your account details are managed securely through Supabase Authentication.</div>
         </div>
       </section>
 
       <!-- LOGIN -->
       <section class="page" id="page-login">
-        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">WELCOME BACK</div><h2>Log in to Chiko</h2><p>Access your personal market workspace.</p><form id="loginForm"><div class="field"><label>Email address</label><input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="loginPassword" placeholder="Your password" required></div><button class="primary-btn full" type="submit">Continue</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">New to Chiko? <button class="text-link" data-page="register">Create an account</button></p><div class="notice">Supabase authentication is not connected yet. Login will be activated after configuration.</div></div></div>
+        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">WELCOME BACK</div><h2>Log in to Chiko</h2><p>Access your personal market workspace.</p><form id="loginForm"><div class="field"><label>Email address</label><input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="loginPassword" placeholder="Your password" required></div><button class="primary-btn full" type="submit">Continue</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">New to Chiko? <button class="text-link" data-page="register">Create an account</button></p><div class="notice">Sign in using the email address and password you registered with.</div></div></div>
       </section>
 
       <!-- REGISTER -->
       <section class="page" id="page-register">
-        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">JOIN THE PLATFORM</div><h2>Create your account</h2><p>Set up your personal market watchlist.</p><form id="registerForm"><div class="field"><label>Full name</label><input class="form-input" id="registerName" placeholder="Your full name" required></div><div class="field"><label>Email address</label><input class="form-input" type="email" id="registerEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="registerPassword" minlength="8" placeholder="At least 8 characters" required></div><button class="primary-btn full" type="submit">Create account</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">Already registered? <button class="text-link" data-page="login">Log in</button></p><div class="notice">Supabase authentication is not connected yet. Registration will be activated after configuration.</div></div></div>
+        <div class="auth-wrap"><div class="card auth-card"><div class="eyebrow">JOIN THE PLATFORM</div><h2>Create your account</h2><p>Set up your personal market watchlist.</p><form id="registerForm"><div class="field"><label>Full name</label><input class="form-input" id="registerName" placeholder="Your full name" required></div><div class="field"><label>Email address</label><input class="form-input" type="email" id="registerEmail" placeholder="you@example.com" required></div><div class="field"><label>Password</label><input class="form-input" type="password" id="registerPassword" minlength="8" placeholder="At least 8 characters" required></div><button class="primary-btn full" type="submit">Create account</button></form><p style="margin:16px 0 0;text-align:center;font-size:12px">Already registered? <button class="text-link" data-page="login">Log in</button></p><div class="notice">Create an account with an email address and a password of at least 8 characters.</div></div></div>
       </section>
     </main>
   </div>
@@ -236,12 +236,13 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // CHIKO TRADING VIEWS — single-file frontend starter.
-  // Supabase credentials will be added in the integration stage.
-  // Never place a Supabase service-role/secret key in this browser file.
-  const SUPABASE_URL = "";       // Add your Supabase Project URL later.
-  const SUPABASE_PUBLISHABLE_KEY = ""; // Add your Supabase publishable key later.
+  // CHIKO TRADING VIEWS — Supabase-connected single-file frontend.
+  // Browser-safe Supabase credentials. Never put a secret/service-role key here.
+  const SUPABASE_URL = "https://tkkvojwktfexkubadeas.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YAuGl7u8Nga8GTX96onePA_SKJ7uSTG";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
   const assets = [
     {symbol:"BTCUSD",name:"Bitcoin",code:"BTC",icon:"₿",price:"$67,420.50",change:"+2.41%",up:true,category:"Crypto"},
@@ -255,8 +256,9 @@
     {symbol:"USDJPY",name:"U.S. Dollar / Japanese Yen",code:"USD/JPY",icon:"¥",price:"157.420",change:"−0.08%",up:false,category:"Forex"}
   ];
   const defaultWatch = ["BTCUSD","ETHUSD","EURUSD"];
-  let watchlist = JSON.parse(localStorage.getItem("chiko_watchlist") || "null") || defaultWatch;
+  let watchlist = JSON.parse(localStorage.getItem("chiko_watchlist") || "null") || [...defaultWatch];
   let currentUser = null;
+  let watchlistSyncReady = false;
 
   const $ = (id) => document.getElementById(id);
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
@@ -279,14 +281,127 @@
   $("loginTop").addEventListener("click",()=>showPage("login"));
   $("signupTop").addEventListener("click",()=>showPage("register"));
   $("profileLogin").addEventListener("click",()=>showPage("login"));
-  $("loginForm").addEventListener("submit",e=>{e.preventDefault();toast("Supabase is not connected yet. We will activate login in the next stage.")});
-  $("registerForm").addEventListener("submit",e=>{e.preventDefault();toast("Supabase is not connected yet. We will activate registration in the next stage.")});
-  $("logoutBtn").addEventListener("click",()=>toast("No active account session."));
+  function updateAuthUI(){
+    const signedIn = Boolean(currentUser);
+    const fullName = currentUser?.user_metadata?.full_name || currentUser?.email?.split("@")[0] || "Guest user";
+    $("profileName").textContent = fullName;
+    $("profileEmail").textContent = currentUser?.email || "You are browsing as a guest.";
+    $("profileAvatar").textContent = signedIn ? fullName.trim().charAt(0).toUpperCase() : "C";
+    $("accountStatus").textContent = signedIn ? "Signed in" : "Not signed in";
+    $("profileLogin").style.display = signedIn ? "none" : "inline-block";
+    $("logoutBtn").style.display = signedIn ? "inline-block" : "none";
+    $("loginTop").textContent = signedIn ? "My account" : "Log in";
+    $("signupTop").textContent = signedIn ? "Profile" : "Get started";
+  }
+
+  async function loadCloudWatchlist(){
+    if(!currentUser) return;
+    const { data, error } = await supabaseClient
+      .from("user_watchlists")
+      .select("symbols")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if(error){
+      console.error("Watchlist load error:", error);
+      toast("Could not load your cloud watchlist. Check that the database table and policies are set up.");
+      return;
+    }
+
+    if(data && Array.isArray(data.symbols)){
+      watchlist = data.symbols;
+    } else {
+      watchlist = [...defaultWatch];
+      const { error: insertError } = await supabaseClient
+        .from("user_watchlists")
+        .upsert({ user_id: currentUser.id, symbols: watchlist, updated_at: new Date().toISOString() });
+      if(insertError){
+        console.error("Watchlist create error:", insertError);
+        toast("Your account is signed in, but the cloud watchlist could not be created.");
+      }
+    }
+
+    localStorage.setItem("chiko_watchlist", JSON.stringify(watchlist));
+    watchlistSyncReady = true;
+    renderWatchlist();
+    renderDashboardWatch();
+  }
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    watchlistSyncReady = false;
+    updateAuthUI();
+    if(currentUser) loadCloudWatchlist();
+  });
+
+  $("loginForm").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const button = $("loginForm").querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+    button.disabled = false;
+    button.textContent = "Continue";
+    if(error){ toast(error.message); return; }
+    toast("Login successful.");
+    showPage("dashboard");
+  });
+
+  $("registerForm").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const button = $("registerForm").querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: $("registerEmail").value.trim(),
+      password: $("registerPassword").value,
+      options: { data: { full_name: $("registerName").value.trim() } }
+    });
+    button.disabled = false;
+    button.textContent = "Create account";
+    if(error){ toast(error.message); return; }
+    if(data.session){
+      toast("Account created successfully.");
+      showPage("dashboard");
+    } else {
+      toast("Account created. Check your email to confirm your address, then log in.");
+      showPage("login");
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async ()=>{
+    const { error } = await supabaseClient.auth.signOut();
+    if(error){ toast(error.message); return; }
+    currentUser = null;
+    watchlistSyncReady = false;
+    updateAuthUI();
+    toast("You have signed out.");
+    showPage("dashboard");
+  });
+
+  $("loginTop").addEventListener("click",()=>showPage(currentUser ? "profile" : "login"));
+  $("signupTop").addEventListener("click",()=>showPage(currentUser ? "profile" : "register"));
   $("globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){ $("marketSearch").value=e.target.value;showPage("markets");renderAssets(e.target.value)}});
   $("marketSearch").addEventListener("input",e=>renderAssets(e.target.value));
   $("clearMarketSearch").addEventListener("click",()=>{$("marketSearch").value="";renderAssets()});
 
-  function saveWatchlist(){localStorage.setItem("chiko_watchlist",JSON.stringify(watchlist));renderWatchlist();renderDashboardWatch()}
+  async function saveWatchlist(){
+    localStorage.setItem("chiko_watchlist",JSON.stringify(watchlist));
+    renderWatchlist();
+    renderDashboardWatch();
+    if(currentUser && watchlistSyncReady){
+      const { error } = await supabaseClient
+        .from("user_watchlists")
+        .upsert({ user_id: currentUser.id, symbols: watchlist, updated_at: new Date().toISOString() });
+      if(error){
+        console.error("Watchlist save error:", error);
+        toast("Watchlist saved on this device, but cloud sync failed.");
+      }
+    }
+  }
   function addWatch(symbol){if(watchlist.includes(symbol)){toast("Already in your watchlist.");return}watchlist.push(symbol);saveWatchlist();toast("Added to your watchlist.")}
   function removeWatch(symbol){watchlist=watchlist.filter(s=>s!==symbol);saveWatchlist();toast("Removed from your watchlist.")}
   function renderMarketRows(list){return list.map(a=>`<div class="market-row"><div class="asset"><div class="coin">${a.icon}</div><div><div class="asset-name">${a.name}</div><div class="asset-code">${a.code}</div></div></div><div class="price">${a.price}</div><div class="change ${a.up?"positive":"negative"}">${a.change}</div></div>`).join("")}
@@ -320,9 +435,18 @@
     $("todayLabel").textContent=now.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}).toUpperCase();
     document.querySelectorAll(".year").forEach(e=>e.textContent=now.getFullYear());
     renderPopular();renderAssets();renderWatchlist();renderDashboardWatch();
+    updateAuthUI();
     loadTradingView("tv-dashboard","BINANCE:BTCUSDT");
   }
   init();
+
+  // Restore an existing Supabase session when the page opens.
+  supabaseClient.auth.getSession().then(({ data, error })=>{
+    if(error){ console.error("Session restore error:", error); return; }
+    currentUser = data.session?.user || null;
+    updateAuthUI();
+    if(currentUser) loadCloudWatchlist();
+  });
 </script>
 </body>
 </html>
